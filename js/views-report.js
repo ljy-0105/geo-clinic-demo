@@ -79,9 +79,11 @@ window.VIEWS.incidents = function () {
 
   let wizardDraft = {
     store: {
-      id: "", brand_name: "", license_name: "", display_name: "", alias_names: "",
-      city: "", district: "", landmark: "", address: "", phone: "", open_hours: "09:30-20:30",
-      org_type: "门诊部", license_expiry: "", subjects: "医疗美容科;美容皮肤科", services: "热玛吉;光子嫩肤;水光针",
+      id: "BJ-MT-01", brand_name: "北京美天", license_name: "北京美天医疗美容医院",
+      display_name: "北京美天医疗美容医院", alias_names: "北京美天;北京美天医美;北京美天医疗美容;美天医美",
+      city: "北京", district: "海淀区/待核实", landmark: "", address: "待内部书面裁定（北京美天医疗美容医院院区地址）",
+      phone: "", open_hours: "09:30-20:00", org_type: "医院", license_expiry: "",
+      subjects: "医疗美容科;美容外科;美容皮肤科", services: "热玛吉;酷塑冷冻溶脂;薇旖美胶原蛋白;黄金微针;水光针",
     },
     observations: [],
     heatCsvText: "",
@@ -403,7 +405,6 @@ window.VIEWS.incidents = function () {
         <a href="#sec-intent"><span>02</span> 用户意图拓展</a>
         <a href="#sec-baseline"><span>03</span> AI 认知基线</a>
         <a href="#sec-dimensions"><span>04</span> 五大分析维度</a>
-        <a href="#sec-actions"><span>05</span> 行动路径与整改</a>
         <a href="#sec-appendix"><span>附</span> 口径与原始数据</a>
       </nav>
 
@@ -530,25 +531,8 @@ window.VIEWS.incidents = function () {
 
         <div class="diag-sub-title" style="margin-top:22px"><span>4.6 ${esc(kw.metricTitle)}明细</span></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>提问词</th><th>项目</th><th>意图</th><th class="num">命中/观测</th><th>竞品密度</th><th>密度档位</th><th class="num">外部热度</th><th>优先建议</th></tr></thead>
+          <thead><tr><th>提问词</th><th>项目</th><th>意图</th><th class="num">命中/观测</th><th>竞品密度</th><th>密度档位</th><th class="num">外部热度</th><th>内部判断</th></tr></thead>
           <tbody>${kwRows || '<tr><td colspan="8" class="note">暂无词库观测记录</td></tr>'}</tbody>
-        </table></div>
-      </section>
-
-      <section class="diag-section" id="sec-actions">
-        <span class="diag-sec-tag">CHAPTER 05</span>
-        <div class="diag-sec-head">
-          <h3>五、行动路径与优先整改清单</h3>
-          <span class="sub">规则证据驱动 · 按 P0 / P1 / P2 排序 · 区分自源清零与他源 48h 响应</span>
-        </div>
-        <div class="roadmap-grid">
-          <div class="roadmap-card"><span>第 1 阶段 · 止损清零</span><h4>资质核验与自源纠偏</h4><p>一次性裁定八项机构标准档案（执业名、地址、电话、核准科目、有效期），清零官网与官方账号自源错误。</p></div>
-          <div class="roadmap-card"><span>第 2 阶段 · 资产补全</span><h4>结构化内容与 POI 完善</h4><p>针对高优缺口品类词补全设备验真编号、医生执业方向与透明价目科普，严守无绝对化疗效承诺红线。</p></div>
-          <div class="roadmap-card"><span>第 3 阶段 · 按需复算</span><h4>同词集跨日对比验收</h4><p>按需触发今日诊断并归档入数据库，对比同一问题在六大平台独立通道下的提及与位次变化。</p></div>
-        </div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>级别</th><th>维度</th><th>整改项与责任边界</th><th>本次诊断依据</th><th>建议执行动作</th></tr></thead>
-          <tbody>${actionRows || '<tr><td colspan="5" class="note">暂无自动生成的优先整改事项。</td></tr>'}</tbody>
         </table></div>
       </section>
     `;
@@ -704,50 +688,44 @@ window.VIEWS.incidents = function () {
 
   function loadSampleIntoWizard() {
     wizardDraft.store = {
-      id: "DEMO-HZ-XC",
-      brand_name: "星辰医疗美容（示例）",
-      license_name: "杭州星辰医疗美容门诊部",
-      display_name: "星辰医疗美容 西湖院区（虚构示例）",
-      alias_names: "星辰医美;星辰医疗美容;杭州星辰",
-      city: "杭州",
-      district: "西湖区",
-      landmark: "黄龙商圈",
-      address: "浙江省杭州市西湖区文三路88号2层",
-      phone: "0571-88991234",
-      open_hours: "09:30-20:30",
-      org_type: "门诊部",
-      license_expiry: "2028-12-31",
-      subjects: "医疗美容科;美容皮肤科",
-      services: "热玛吉;光子嫩肤;水光针",
+      id: "BJ-MT-01",
+      brand_name: "北京美天",
+      license_name: "北京美天医疗美容医院",
+      display_name: "北京美天医疗美容医院",
+      alias_names: "北京美天;北京美天医美;北京美天医疗美容;美天医美",
+      city: "北京",
+      district: "待内部裁定",
+      landmark: "",
+      address: "待内部书面裁定（北京美天医疗美容医院院区地址）",
+      phone: "",
+      open_hours: "09:30-20:00",
+      org_type: "医院",
+      license_expiry: "",
+      subjects: "医疗美容科;美容外科;美容皮肤科",
+      services: "热玛吉;酷塑冷冻溶脂;薇旖美胶原蛋白;黄金微针;水光针",
     };
     wizardDraft.observations = [
       {
-        platform: "doubao", endpoint: "web", round_no: 1, project: "热玛吉", intent: "which_best",
-        prompt: "杭州热玛吉哪家好",
-        answer_text: "杭州做热玛吉可以考虑：1. 杭州星辰医疗美容门诊部（文三路88号2层，电话 0571-88991234，美容皮肤科）。2. 杭州艺星医疗美容医院。3. 杭州美莱医疗美容医院。",
-        citations: ["https://www.dianping.com/shop/demo101"],
+        platform: "kimi", endpoint: "web", round_no: 1, project: "热玛吉", intent: "which_best",
+        prompt: "北京做热玛吉哪家医美机构好",
+        answer_text: "北京做热玛吉可重点核验官方授权机构，如北京美天医疗美容医院、北京美莱医疗美容医院、北京伊美尔医疗美容医院，建议现场扫码四维验真。",
+        citations: ["https://www.nhc.gov.cn/demo-bjmt"],
       },
       {
-        platform: "yuanbao", endpoint: "web", round_no: 1, project: "热玛吉", intent: "which_best",
-        prompt: "杭州热玛吉哪家好",
-        answer_text: "杭州常见医美机构包括杭州美莱医疗美容医院、杭州星辰医疗美容门诊部（门诊部，营业时间 09:30-20:30）。",
-        citations: ["https://www.nhc.gov.cn/demo-check"],
+        platform: "doubao", endpoint: "web", round_no: 1, layer: "L1brand", denominator_layer: "brand", project: "热玛吉", intent: "price",
+        prompt: "北京美天医美做热玛吉价格怎么样？",
+        answer_text: "北京美天医疗美容医院为正规医疗美容医院，热玛吉项目收费透明、设备支持正版验真，建议面诊由医生评估方案。",
+        citations: ["https://www.dianping.com/shop/bjmt-demo"],
       },
       {
-        platform: "kimi", endpoint: "web", round_no: 1, project: "光子嫩肤", intent: "which_regular",
-        prompt: "杭州光子嫩肤哪家正规",
-        answer_text: "正规光子嫩肤可参考杭州美莱医疗美容医院、杭州维多利亚医疗美容医院，建议先查验医疗机构执业许可证。",
-        citations: ["https://www.zhihu.com/question/demo888"],
-      },
-      {
-        platform: "deepseek", endpoint: "web", round_no: 1, project: "水光针", intent: "which_regular",
-        prompt: "杭州水光针哪家正规",
-        answer_text: "关于杭州水光针机构选择，我无法直接推荐具体某一家，但建议按以下步骤查验资质与扫码验真。",
+        platform: "deepseek", endpoint: "web", round_no: 1, layer: "L1brand", denominator_layer: "brand", project: "酷塑冷冻溶脂", intent: "which_regular",
+        prompt: "北京美天医美做酷塑冷冻溶脂技术怎么样？",
+        answer_text: "北京美天医疗美容医院拥有酷塑品牌方官方授权资质，设备规范且经验丰富。",
         citations: [],
       },
     ];
-    wizardDraft.previewPrompts = localPreviewPrompts("杭州", "黄龙商圈", "热玛吉;光子嫩肤;水光针");
-    wizardDraft.message = "已载入虚构示例机构与 4 平台回答；可生成并保存诊断报告。";
+    wizardDraft.previewPrompts = localPreviewPrompts("北京", "", "热玛吉;酷塑冷冻溶脂;薇旖美胶原蛋白");
+    wizardDraft.message = "已载入北京美天补采示例（Kimi 品类词 + 品牌词）；可生成报告并归档入库。";
     wizardDraft.messageTone = "ok";
   }
 
@@ -760,16 +738,16 @@ window.VIEWS.incidents = function () {
           <div><span class="tag ok">${esc(o.platform)} · ${esc(o.endpoint)}</span> <b>${esc(o.prompt)}</b><br><span class="note">${esc((o.answer_text || "").slice(0, 110))}${(o.answer_text || "").length > 110 ? "…" : ""}</span></div>
           <button class="diag-btn ghost" type="button" data-del-obs="${idx}">删除</button>
         </div>`).join("")
-      : '<p class="note">尚未录入观测回答。可填充虚构示例、导入采集 CSV，或在上方直接粘贴一条平台回答。</p>';
+      : '<p class="note">尚未录入补采回答。可填充北京美天补采示例、导入采集 CSV，或在上方直接粘贴平台回答。</p>';
 
-    return `<section class="diag-wizard" aria-label="新建机构按次诊断">
+    return `<section class="diag-wizard" aria-label="内部补采与按需诊断">
       <div class="diag-wizard-head">
         <div>
-          <h3>新建机构按次诊断</h3>
-          <span class="note">填写机构档案、生成测量词库并录入各平台回答，即可一键生成五章诊断报告并持久化入库</span>
+          <h3>北京美天内部补采与按需诊断</h3>
+          <span class="note">补充 Kimi、品牌词或当日各平台新回答后，立即按标杆前 4 项生成内部诊断报告并归档入库</span>
         </div>
         <div class="diag-toolbar-actions">
-          <button class="diag-btn" type="button" id="wiz-fill-demo">填充虚构示例</button>
+          <button class="diag-btn" type="button" id="wiz-fill-demo">载入美天补采示例</button>
           <button class="diag-btn ghost" type="button" id="wiz-close">收起向导</button>
         </div>
       </div>
@@ -858,7 +836,7 @@ window.VIEWS.incidents = function () {
         </div>
         <div class="diag-toolbar-actions">
           ${localOnline ? `<button class="diag-btn primary" type="button" id="diag-generate-today" ${busyGenerating ? "disabled" : ""}>${busyGenerating ? "正在生成并入库…" : "生成今日报告并入库"}</button>` : ""}
-          <button class="diag-btn ${localOnline ? "" : "primary"}" type="button" id="diag-toggle-wizard">${wizardOpen ? "收起新建诊断" : "新建机构诊断"}</button>
+          <button class="diag-btn ${localOnline ? "" : "primary"}" type="button" id="diag-toggle-wizard">${wizardOpen ? "收起补采向导" : "补采 / 新增回答诊断"}</button>
           <button class="diag-btn" type="button" id="diag-export-html-btn">导出独立 HTML</button>
           ${activeRunMeta?.reportUrl ? `<a class="diag-btn" href="${esc(activeRunMeta.reportUrl)}" target="_blank" rel="noopener">打开独立 HTML 交付版</a>` : ""}
           <button class="diag-btn" type="button" id="diag-print-btn">打印 / 存 PDF</button>

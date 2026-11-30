@@ -182,55 +182,50 @@ window.VIEW_MOUNTS = {};
 window.VIEW_UNMOUNTS = {};
 let activeView = null;
 const TABS = [
-  ["report", "品牌诊断报告"], ["prompts", "意图词库"], ["collect", "证据与采集"],
-  ["store", "机构建档"], ["siteaudit", "官网诊断"], ["sources", "信源台账"],
-  ["discovery", "提问拓展"], ["content", "内容整改"], ["workbench", "整改工作台"],
-  ["incidents", "合规事件"], ["overview", "历史基线"], ["metrics", "指标口径"],
+  ["report", "诊断报告"], ["prompts", "意图词库"], ["collect", "采集观测"], ["metrics", "统计口径"],
+  ["store", "院区建档"], ["sources", "信源台账"], ["content", "内容文案"], ["incidents", "合规与负面"],
 ];
 
 function go(tab) {
-  if (!window.VIEWS[tab]) tab = window.VIEWS.report ? "report" : "overview";
+  if (!window.VIEWS[tab]) tab = window.VIEWS.report ? "report" : "prompts";
   if (activeView && window.VIEW_UNMOUNTS[activeView]) window.VIEW_UNMOUNTS[activeView]();
   activeView = tab;
   document.querySelectorAll(".tab").forEach((b) =>
     { b.classList.toggle("active", b.dataset.tab === tab); if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const page = document.getElementById("page");
-  const hostedNote = window.GEO_DEPLOYMENT?.mode === "static" && tab !== "overview" ? '<div class="banner" role="note">在线演示版 · 当前展示机构诊断报告样本；每日按需生成入库、导入自定义机构包与数据库归档请在本机启动诊断工作台服务。</div>' : "";
+  const hostedNote = window.GEO_DEPLOYMENT?.mode === "static" ? '<div class="banner" role="note">北京美天内部静态演示版 · 当前展示北京美天真实观测基线；每日按需生成入库、补采新增回答与数据库归档请在本机启动工作台后台。</div>' : "";
   page.innerHTML = hostedNote + (window.VIEWS[tab] ? window.VIEWS[tab]() : "");
   if (window.VIEW_MOUNTS[tab]) window.VIEW_MOUNTS[tab]();
-  document.title = `${TABS.find(([id]) => id === tab)?.[1] || "GEO"} · 医美机构 GEO 智能诊断平台`;
+  document.title = `${TABS.find(([id]) => id === tab)?.[1] || "诊断"} · 北京美天内部 GEO 监测工作台`;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderShell() {
   const s = D.store;
   const groups = [
-    ["诊断中心", ["report", "prompts", "collect"]],
-    ["机构与整改", ["store", "siteaudit", "sources", "discovery", "content", "workbench"]],
-    ["风控与基线", ["incidents", "overview", "metrics"]],
+    ["GEO 诊断中心", ["report", "prompts", "collect", "metrics"]],
+    ["美天内部运维", ["store", "sources", "content", "incidents"]],
   ];
   const icons = {
-    report: "file-chart-column", prompts: "list-filter", collect: "messages-square",
-    store: "store", siteaudit: "scan-search", sources: "link",
-    discovery: "search", content: "square-pen", workbench: "panels-top-left",
-    incidents: "shield-check", overview: "chart-no-axes-combined", metrics: "ruler",
+    report: "file-chart-column", prompts: "list-filter", collect: "messages-square", metrics: "ruler",
+    store: "store", sources: "link", content: "square-pen", incidents: "shield-check",
   };
   document.getElementById("root").innerHTML = `
   <a class="skip-link" href="#page">跳到主要内容</a><header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <span class="brand-mark">${uiIcon("file-chart-column")}</span>
-        <span class="brand-text"><strong>GEO 诊断平台</strong>
-          <em>按需诊断 · 导出 · 入库归档</em></span>
+        <span class="brand-text"><strong>北京美天 GEO</strong>
+          <em>公司内部监测与诊断台</em></span>
       </div>
       <div class="topbar-right">
-        <div class="store-chip">${uiIcon("store")}<span><strong>${esc(s.display_name)}</strong><small>${esc(s.city)}${esc(s.district)} · 诊断工作区</small></span></div>
+        <div class="store-chip">${uiIcon("store")}<span><strong>${esc(s.display_name)}</strong><small>${esc(s.city)} · 内部工作区</small></span></div>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="主导航">${groups.map(([title, ids]) => `<div class="nav-group"><span class="nav-group-label">${title}</span>${ids.map(id => `<button class="tab" data-tab="${id}">${uiIcon(icons[id])}<span>${TABS.find(t => t[0] === id)[1]}</span>${id === "report" ? '<span class="nav-current-dot" aria-hidden="true"></span>' : ""}</button>`).join("")}</div>`).join("")}</nav>
-    <div class="nav-foot">${uiIcon("shield-check")}<span>${window.GEO_DEPLOYMENT?.mode === "static" ? "在线演示工作区" : "本地诊断工作区"}<small>每条结论，均可回查原文</small></span></div>
+    <div class="nav-foot">${uiIcon("shield-check")}<span>${window.GEO_DEPLOYMENT?.mode === "static" ? "静态浏览模式" : "内部本地工作区"}<small>每条结论，均可回查原文</small></span></div>
   </header>
-  <div class="workspace-bar"><span class="workspace-breadcrumb">诊断空间 ${uiIcon("chevron-right")}<b>${esc(s.display_name)}</b></span><div class="workspace-account"><span class="workspace-snapshot">归档基线 · ${esc(D.meta.generatedAt.split("T")[0])}</span><span class="workspace-avatar" aria-label="当前门店">${esc(s.display_name.slice(0, 1))}</span></div></div>
+  <div class="workspace-bar"><span class="workspace-breadcrumb">美天内部空间 ${uiIcon("chevron-right")}<b>${esc(s.display_name)}</b></span><div class="workspace-account"><span class="workspace-snapshot">归档基线 · ${esc(D.meta.generatedAt.split("T")[0])}</span><span class="workspace-avatar" aria-label="当前院区">美</span></div></div>
   <main class="page" id="page" tabindex="-1"></main>`;
   document.getElementById("root").addEventListener("click", e => {
     const target = e.target.closest("[data-go], .tab[data-tab]");

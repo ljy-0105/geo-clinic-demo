@@ -4,7 +4,7 @@ window.VIEWS.store = function () {
   const F = [
     ["机构第一名称", s.license_name], ["品牌名", s.brand_name], ["对外展示名", s.display_name],
     ["别名", s.alias_names], ["城市", s.city], ["区/镇街", s.district], ["商圈地标", s.landmark],
-    ["标准地址", s.address], ["经纬度", `${s.lng} / ${s.lat}`], ["坐标系", s.coord_system],
+    ["标准地址", s.address], ["经纬度", (s.lng != null && s.lat != null) ? `${s.lng} / ${s.lat}` : "—"], ["坐标系", s.coord_system],
     ["联系电话", s.phone], ["营业时间", s.open_hours], ["机构类别", s.org_type],
     ["经营状态", s.business_status], ["许可证号", s.license_no], ["许可证有效期", s.license_expiry],
     ["核准科目", s.subjects], ["科目代码", s.subject_codes], ["可开展项目", s.services],
