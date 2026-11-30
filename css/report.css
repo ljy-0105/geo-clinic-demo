@@ -1,0 +1,244 @@
+/* 医美机构临床检验单式诊断报告（Clinical Dossier）+ 打印 A4 排版 */
+.diag-toolbar {
+  display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; justify-content:space-between;
+  margin-bottom:18px; padding:12px 16px; background:#FFFFFF; border:1px solid var(--line);
+  border-radius:var(--radius); box-shadow:var(--shadow);
+}
+.diag-toolbar-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.diag-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:36px; padding:7px 13px; border-radius:6px;
+  border:1px solid var(--line); background:#FFFFFF; color:var(--ink2);
+  font-size:12.5px; font-weight:500; cursor:pointer; text-decoration:none;
+  transition:background .15s, border-color .15s, color .15s;
+  white-space:nowrap;
+}
+.diag-btn:hover { background:#F4F7F9; border-color:#B9C7D2; color:var(--ink); }
+.diag-btn.primary { background:var(--accent); border-color:var(--accent); color:#FFFFFF; }
+.diag-btn.primary:hover { background:var(--accent2); border-color:var(--accent2); color:#FFFFFF; }
+.diag-btn.ghost { background:#F8FAFC; border-color:var(--line); color:var(--muted); }
+.diag-btn.ghost:hover { color:var(--ink); background:#F1F5F8; }
+.diag-status-chip {
+  display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--ink2);
+  background:#F4F6F8; border:1px solid var(--line); padding:5px 11px; border-radius:4px;
+}
+.diag-status-chip::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
+.diag-select {
+  min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:6px;
+  background:#FFFFFF; font-size:12.5px; color:var(--ink); max-width:270px;
+}
+
+/* 临床检验单主体 */
+.report {
+  background:#FFFFFF; border:1px solid var(--line); border-top:3px solid var(--rail);
+  border-radius:var(--radius); padding:26px 32px 32px; box-shadow:var(--shadow);
+  max-width:1240px; margin:0 auto;
+}
+.diag-dossier-head {
+  display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:24px;
+  padding-bottom:20px; border-bottom:1px solid var(--line); margin-bottom:14px;
+  align-items:start;
+}
+.diag-dossier-title { font-size:24px; line-height:1.3; color:var(--ink); font-weight:600; letter-spacing:-0.02em; margin:0 0 12px; }
+.diag-meta-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px;
+  font-size:12.5px; color:var(--ink2); max-width:660px;
+}
+.diag-meta-grid div { display:flex; gap:8px; align-items:baseline; min-width:0; }
+.diag-meta-grid span { color:var(--muted); flex:none; }
+.diag-meta-grid b { font-weight:500; color:var(--ink); overflow-wrap:anywhere; }
+
+/* 右侧精密水平得分标尺卡 */
+.diag-score-panel {
+  border:1px solid var(--line); border-radius:8px; padding:16px 18px; background:#FAFBFC;
+}
+.diag-score-row { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.diag-score-num {
+  font-size:40px; font-weight:600; line-height:1; color:var(--ink);
+  font-variant-numeric:tabular-nums; letter-spacing:-0.03em;
+}
+.diag-score-num small { font-size:14px; font-weight:400; color:var(--muted); margin-left:4px; letter-spacing:0; }
+.diag-gauge { margin:10px 0 8px; }
+.diag-gauge-track {
+  position:relative; height:8px; border-radius:4px; overflow:visible; display:flex;
+  background:#ECEFF3;
+}
+.diag-gauge-seg { height:100%; }
+.diag-gauge-seg.seg-d { width:40%; background:#F2C4C0; border-radius:4px 0 0 4px; }
+.diag-gauge-seg.seg-c { width:20%; background:#F5DFB8; }
+.diag-gauge-seg.seg-b { width:20%; background:#CFE6E3; }
+.diag-gauge-seg.seg-a { width:20%; background:#78BFB9; border-radius:0 4px 4px 0; }
+.diag-gauge-needle {
+  position:absolute; top:-4px; width:3px; height:16px; background:var(--rail);
+  border-radius:2px; transform:translateX(-50%); box-shadow:0 0 0 2px #FFFFFF;
+}
+.diag-gauge-ticks {
+  display:flex; justify-content:space-between; font-size:11px; color:var(--muted);
+  margin-top:5px; font-variant-numeric:tabular-nums;
+}
+.diag-weight-note { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; }
+
+/* 章节快捷导航条 */
+.diag-nav {
+  display:flex; flex-wrap:wrap; gap:6px 18px; padding:0 0 14px; margin-bottom:22px;
+  border-bottom:1px solid var(--line2);
+}
+.diag-nav a {
+  font-size:13px; color:var(--muted); font-weight:500; padding:4px 0;
+  border-bottom:2px solid transparent; transition:color .14s, border-color .14s;
+}
+.diag-nav a:hover { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* 章节标题（无假序列编号） */
+.diag-section { margin-top:28px; scroll-margin-top:20px; }
+.diag-section:first-of-type { margin-top:8px; }
+.diag-sec-head {
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+  gap:10px; padding-bottom:8px; margin-bottom:14px; border-bottom:1px solid var(--line2);
+}
+.diag-sec-head h3 { font-size:16.5px; color:var(--ink); font-weight:600; margin:0; }
+.diag-sec-head .sub { font-size:12px; color:var(--muted); }
+
+/* 四维细线台账 */
+.diag-dim-grid {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--line); gap:1px;
+  margin-bottom:12px;
+}
+.diag-dim { background:#FFFFFF; padding:14px 16px; }
+.diag-dim.not-measured { background:#FAFBFD; }
+.diag-dim-head { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; color:var(--ink); gap:6px; }
+.diag-dim-val {
+  font-size:24px; font-weight:600; color:var(--ink); margin:6px 0 7px;
+  font-variant-numeric:tabular-nums; letter-spacing:-0.02em;
+}
+.diag-dim.not-measured .diag-dim-val { color:var(--muted); font-size:17px; }
+.diag-dim-bar { height:5px; background:#ECEFF3; border-radius:3px; overflow:hidden; margin-bottom:8px; }
+.diag-dim-bar i { display:block; height:100%; background:var(--accent); border-radius:3px; }
+.diag-dim p { margin:0; font-size:12px; color:var(--muted); line-height:1.55; max-width:70ch; }
+
+/* 六大平台对照矩阵 */
+.six-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+.pf-card {
+  background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:15px 16px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.pf-card.pending { background:#FAFBFD; border-style:dashed; border-color:#CFD7E0; }
+.pf-card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.pf-identity { display:flex; align-items:center; gap:9px; min-width:0; }
+.pf-identity h4 { margin:0; font-size:14.5px; color:var(--ink); font-weight:600; }
+.pf-mark {
+  display:grid; place-items:center; width:30px; height:30px; border-radius:6px; flex:none;
+  font-size:13px; font-weight:700; border:1px solid var(--line); background:#F4F6F8; color:var(--ink2);
+}
+.pf-mark.deepseek { background:#EEF3FB; border-color:#D5E2F6; color:#2752A7; }
+.pf-mark.doubao { background:#FDF4EA; border-color:#F4DEC2; color:#B05E14; }
+.pf-mark.yuanbao { background:#EAF6EE; border-color:#CCE6D5; color:#186A3D; }
+.pf-mark.kimi { background:#F2EFFB; border-color:#DDD5F7; color:#572DB4; }
+.pf-mark.qwen { background:#ECF5FC; border-color:#CCE3F7; color:#0B66A3; }
+.pf-mark.wenxin { background:#EEF2FA; border-color:#D3DDF5; color:#2747AD; }
+
+.pf-ch-box { border-top:1px solid var(--line2); padding-top:10px; font-size:12.5px; }
+.pf-ch-meta { display:flex; justify-content:space-between; align-items:center; gap:6px; color:var(--muted); font-size:12px; margin-bottom:6px; }
+.pf-ch-meta b { color:var(--ink); font-weight:600; }
+.pf-ch-big { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.pf-ch-big strong { font-size:25px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; }
+.pf-ch-big span { font-size:12px; color:var(--muted); }
+.pf-ch-kv { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; background:#F7F9FB; border:1px solid var(--line2); border-radius:6px; padding:7px 9px; margin-bottom:8px; }
+.pf-ch-kv div { display:flex; flex-direction:column; gap:1px; }
+.pf-ch-kv small { font-size:11px; color:var(--muted); }
+.pf-ch-kv b { font-size:12px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.pf-form-bar { display:flex; height:5px; border-radius:3px; overflow:hidden; background:#ECEFF3; margin-bottom:5px; }
+.pf-form-bar i { display:block; height:100%; }
+.pf-form-bar .f-mention { background:var(--accent); }
+.pf-form-bar .f-nomention { background:#94A3B8; }
+.pf-form-bar .f-method { background:#D19438; }
+.pf-form-bar .f-refusal { background:var(--danger); }
+.pf-ch-forms { font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+/* 克制的边界声明条 */
+.diag-boundary {
+  background:#FAFBFD; border:1px solid var(--line); border-left:3px solid var(--warn);
+  border-radius:6px; padding:10px 14px; font-size:12.5px; color:var(--ink2);
+  margin:10px 0 14px; line-height:1.65;
+}
+.diag-boundary b { color:var(--ink); }
+.diag-split { display:grid; grid-template-columns:1.05fr .95fr; gap:14px; margin-bottom:8px; }
+
+/* 默认折叠附录 */
+.diag-details {
+  margin-top:26px; background:#FAFBFD; border:1px solid var(--line);
+  border-radius:8px; padding:13px 18px;
+}
+.diag-details summary { cursor:pointer; font-weight:600; font-size:13.5px; color:var(--ink); list-style:none; display:flex; align-items:center; justify-content:space-between; }
+.diag-details summary::after { content:"展开基线明细"; font-size:12px; font-weight:500; color:var(--accent); }
+.diag-details[open] summary::after { content:"收起基线明细"; }
+.diag-details[open] summary { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+
+/* 新建机构诊断三步向导（真正的顺序步骤） */
+.diag-wizard {
+  background:#FFFFFF; border:1px solid var(--line); border-left:3px solid var(--accent);
+  border-radius:var(--radius); padding:20px 22px; margin-bottom:20px; box-shadow:var(--shadow);
+}
+.diag-wizard-head {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+  margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--line2);
+}
+.diag-wizard-head h3 { margin:0; font-size:16.5px; color:var(--ink); }
+.diag-wiz-step {
+  background:#FAFBFD; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:12px;
+}
+.diag-wiz-step-title {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-size:13px; font-weight:600; color:var(--ink); margin-bottom:12px;
+}
+.diag-wiz-step-title span { display:inline-flex; align-items:center; gap:8px; }
+.diag-wiz-badge {
+  display:inline-grid; place-items:center; width:20px; height:20px; border-radius:4px;
+  background:var(--rail); color:#FFFFFF; font-size:11px; font-weight:700; font-style:normal;
+}
+.diag-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 12px; }
+.diag-field { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--ink2); font-weight:500; }
+.diag-field input, .diag-field select, .diag-field textarea {
+  font:inherit; font-size:13px; color:var(--ink); padding:8px 10px;
+  border:1px solid var(--line); border-radius:6px; background:#FFFFFF;
+}
+.diag-field input:focus, .diag-field select:focus, .diag-field textarea:focus {
+  outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(11,110,105,.12);
+}
+.diag-field textarea { min-height:76px; resize:vertical; line-height:1.6; }
+.diag-field.span2 { grid-column:span 2; }
+.diag-field.span3 { grid-column:1 / -1; }
+.diag-obs-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:240px; overflow:auto; }
+.diag-obs-item {
+  display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+  padding:10px 12px; background:#FFFFFF; border:1px solid var(--line); border-radius:6px; font-size:12.5px;
+}
+.diag-wizard-foot {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+  padding-top:14px; border-top:1px solid var(--line2); margin-top:14px;
+}
+.diag-msg { font-size:12.5px; color:var(--muted); }
+.diag-msg.err { color:var(--danger); font-weight:500; }
+.diag-msg.ok { color:var(--accent2); font-weight:500; }
+
+@media (max-width: 1120px) {
+  .diag-dossier-head { grid-template-columns:1fr; gap:16px; }
+  .diag-dim-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .six-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .diag-split { grid-template-columns:1fr; }
+  .diag-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .report { padding:18px 16px 24px; }
+  .diag-meta-grid, .diag-dim-grid, .six-grid, .diag-form-grid { grid-template-columns:1fr; }
+  .diag-field.span2, .diag-field.span3 { grid-column:auto; }
+}
+@media print {
+  .topbar, .workspace-bar, .diag-toolbar, .diag-wizard, .diag-nav, .skip-link { display:none !important; }
+  .page { margin:0 !important; padding:0 !important; max-width:none !important; }
+  .report { border:none !important; border-top:3px solid var(--rail) !important; box-shadow:none !important; padding:12px 0 0 !important; max-width:none !important; }
+  .six-grid { grid-template-columns:repeat(2,1fr); }
+  .diag-dim-grid { grid-template-columns:repeat(2,1fr); }
+  .diag-score-panel, .pf-card, .card { break-inside:avoid; }
+}
