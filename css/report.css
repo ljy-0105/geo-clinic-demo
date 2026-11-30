@@ -1,9 +1,10 @@
-/* 医美机构临床检验单式诊断报告（Clinical Dossier）+ 打印 A4 排版 */
+/* 医美机构 GEO 智能诊断报告（Clinical Dossier × 五章标杆交互架构）+ 打印 A4 排版 */
 .diag-toolbar {
   display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; justify-content:space-between;
   margin-bottom:18px; padding:12px 16px; background:#FFFFFF; border:1px solid var(--line);
   border-radius:var(--radius); box-shadow:var(--shadow);
 }
+.diag-toolbar-left { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; }
 .diag-toolbar-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .diag-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
@@ -14,8 +15,11 @@
   white-space:nowrap;
 }
 .diag-btn:hover { background:#F4F7F9; border-color:#B9C7D2; color:var(--ink); }
+.diag-btn:disabled { opacity:.6; cursor:not-allowed; }
 .diag-btn.primary { background:var(--accent); border-color:var(--accent); color:#FFFFFF; }
 .diag-btn.primary:hover { background:var(--accent2); border-color:var(--accent2); color:#FFFFFF; }
+.diag-btn.accent-rail { background:var(--rail); border-color:var(--rail); color:#FFFFFF; }
+.diag-btn.accent-rail:hover { background:#17324A; border-color:#17324A; color:#FFFFFF; }
 .diag-btn.ghost { background:#F8FAFC; border-color:var(--line); color:var(--muted); }
 .diag-btn.ghost:hover { color:var(--ink); background:#F1F5F8; }
 .diag-status-chip {
@@ -23,32 +27,51 @@
   background:#F4F6F8; border:1px solid var(--line); padding:5px 11px; border-radius:4px;
 }
 .diag-status-chip::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
-.diag-select {
+.diag-select, .diag-date-input {
   min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:6px;
-  background:#FFFFFF; font-size:12.5px; color:var(--ink); max-width:270px;
+  background:#FFFFFF; font-size:12.5px; color:var(--ink);
 }
+.diag-select { max-width:270px; }
 
-/* 临床检验单主体 */
+/* 报告主体容器 */
 .report {
   background:#FFFFFF; border:1px solid var(--line); border-top:3px solid var(--rail);
-  border-radius:var(--radius); padding:26px 32px 32px; box-shadow:var(--shadow);
+  border-radius:var(--radius); padding:26px 32px 34px; box-shadow:var(--shadow);
   max-width:1240px; margin:0 auto;
 }
 .diag-dossier-head {
   display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:24px;
-  padding-bottom:20px; border-bottom:1px solid var(--line); margin-bottom:14px;
+  padding-bottom:20px; border-bottom:1px solid var(--line); margin-bottom:16px;
   align-items:start;
+}
+.diag-dossier-eyebrow {
+  display:inline-flex; align-items:center; gap:8px; font-size:11.5px; font-weight:600;
+  color:var(--accent); letter-spacing:.04em; margin-bottom:6px;
 }
 .diag-dossier-title { font-size:24px; line-height:1.3; color:var(--ink); font-weight:600; letter-spacing:-0.02em; margin:0 0 12px; }
 .diag-meta-grid {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px;
-  font-size:12.5px; color:var(--ink2); max-width:660px;
+  font-size:12.5px; color:var(--ink2); max-width:680px;
 }
 .diag-meta-grid div { display:flex; gap:8px; align-items:baseline; min-width:0; }
 .diag-meta-grid span { color:var(--muted); flex:none; }
 .diag-meta-grid b { font-weight:500; color:var(--ink); overflow-wrap:anywhere; }
 
-/* 右侧精密水平得分标尺卡 */
+/* 规模四卡 */
+.diag-kpi-strip {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:16px 0 18px;
+}
+.diag-kpi-box {
+  background:#FAFBFD; border:1px solid var(--line); border-radius:8px; padding:12px 14px;
+}
+.diag-kpi-box .k-num {
+  font-size:24px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums;
+  line-height:1.15; letter-spacing:-0.02em;
+}
+.diag-kpi-box .k-lbl { font-size:12px; font-weight:600; color:var(--ink2); margin-top:4px; }
+.diag-kpi-box .k-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* 右侧精密得分标尺卡 */
 .diag-score-panel {
   border:1px solid var(--line); border-radius:8px; padding:16px 18px; background:#FAFBFC;
 }
@@ -78,26 +101,40 @@
 }
 .diag-weight-note { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; }
 
-/* 章节快捷导航条 */
-.diag-nav {
-  display:flex; flex-wrap:wrap; gap:6px 18px; padding:0 0 14px; margin-bottom:22px;
-  border-bottom:1px solid var(--line2);
+/* 吸顶五章目录 TOC */
+.diag-toc {
+  position:sticky; top:0; z-index:20;
+  display:flex; flex-wrap:wrap; gap:6px 18px; padding:10px 4px; margin:0 -4px 20px;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line2); border-bottom:1px solid var(--line);
 }
-.diag-nav a {
-  font-size:13px; color:var(--muted); font-weight:500; padding:4px 0;
+.diag-toc a {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12.5px; color:var(--ink2); font-weight:600; padding:4px 2px;
   border-bottom:2px solid transparent; transition:color .14s, border-color .14s;
+  text-decoration:none;
 }
-.diag-nav a:hover { color:var(--accent); border-bottom-color:var(--accent); }
+.diag-toc a:hover { color:var(--accent); border-bottom-color:var(--accent); }
+.diag-toc a span { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
 
-/* 章节标题（无假序列编号） */
-.diag-section { margin-top:28px; scroll-margin-top:20px; }
+/* 章节与小节 */
+.diag-section { margin-top:32px; scroll-margin-top:58px; }
 .diag-section:first-of-type { margin-top:8px; }
+.diag-sec-tag {
+  display:inline-block; font-size:11px; font-weight:700; letter-spacing:.08em;
+  color:var(--accent); text-transform:uppercase; margin-bottom:2px;
+}
 .diag-sec-head {
   display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
-  gap:10px; padding-bottom:8px; margin-bottom:14px; border-bottom:1px solid var(--line2);
+  gap:10px; padding-bottom:9px; margin-bottom:14px; border-bottom:1px solid var(--line);
 }
-.diag-sec-head h3 { font-size:16.5px; color:var(--ink); font-weight:600; margin:0; }
+.diag-sec-head h3 { font-size:18px; color:var(--ink); font-weight:600; margin:0; }
 .diag-sec-head .sub { font-size:12px; color:var(--muted); }
+.diag-sub-title {
+  font-size:15px; font-weight:600; color:var(--ink); margin:20px 0 8px;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+}
+.diag-sub-lead { font-size:13px; color:var(--ink2); margin:0 0 12px; }
 
 /* 四维细线台账 */
 .diag-dim-grid {
@@ -116,6 +153,102 @@
 .diag-dim-bar { height:5px; background:#ECEFF3; border-radius:3px; overflow:hidden; margin-bottom:8px; }
 .diag-dim-bar i { display:block; height:100%; background:var(--accent); border-radius:3px; }
 .diag-dim p { margin:0; font-size:12px; color:var(--muted); line-height:1.55; max-width:70ch; }
+
+/* 01 对比卡片与 02 决策链路 5 步 */
+.diag-dual-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.diag-logic-card {
+  background:#FAFBFD; border:1px solid var(--line); border-left:3px solid var(--accent);
+  border-radius:8px; padding:14px 16px;
+}
+.diag-logic-card.warn-accent { border-left-color:var(--warn); }
+.diag-logic-card h4 { margin:0 0 6px; font-size:14px; color:var(--ink); }
+.diag-logic-card p { margin:0; font-size:12.5px; color:var(--ink2); line-height:1.6; }
+
+.flow-steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0 18px; }
+.flow-step {
+  background:#FAFBFD; border:1px solid var(--line); border-radius:8px; padding:12px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.flow-step .step-idx { font-size:11px; font-weight:700; color:var(--accent); }
+.flow-step strong { font-size:13px; color:var(--ink); }
+.flow-step span { font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+/* 六大平台切换 Tab 条 */
+.plat-tab-bar { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+.plat-tab-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 13px; border:1px solid var(--line); border-radius:6px;
+  background:#FFFFFF; color:var(--ink2); font-size:12.5px; font-weight:600;
+  cursor:pointer; transition:all .15s;
+}
+.plat-tab-btn:hover { border-color:var(--pc, var(--accent)); color:var(--pc, var(--accent)); }
+.plat-tab-btn.active {
+  background:var(--pc, var(--accent)); border-color:var(--pc, var(--accent)); color:#FFFFFF;
+}
+.plat-tab-btn.no-data {
+  background:#F8FAFC; color:var(--muted); border-style:dashed;
+}
+.plat-tab-btn.no-data.active {
+  background:#475569; border-color:#475569; color:#FFFFFF; border-style:solid;
+}
+.plat-tab-btn small { font-size:10.5px; opacity:.85; font-weight:500; }
+
+/* 行内证据查看按钮 */
+.ev-open-btn {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 10px; border-radius:5px; border:1px solid var(--pc, var(--accent));
+  background:#FFFFFF; color:var(--pc, var(--accent)); font-size:11.5px; font-weight:600;
+  cursor:pointer; transition:all .15s; white-space:nowrap;
+}
+.ev-open-btn:hover { background:var(--pc, var(--accent)); color:#FFFFFF; }
+.ev-open-btn.muted-btn { border-color:var(--line); color:var(--muted); }
+.ev-open-btn.muted-btn:hover { background:#F1F5F9; color:var(--ink); }
+
+/* 4.1 可见度条 & 4.2 竞品横向对比条 */
+.vis-chart-card {
+  background:#FFFFFF; border:1px solid var(--line); border-left:3px solid var(--accent);
+  border-radius:8px; padding:16px 20px; margin:12px 0;
+}
+.vis-grid {
+  display:grid; grid-template-columns:138px 1fr 84px 84px 76px; gap:8px 14px; align-items:center;
+}
+.vis-hd { display:contents; }
+.vis-hd > div {
+  font-size:11.5px; font-weight:600; color:var(--muted); padding-bottom:6px;
+  border-bottom:1px solid var(--line);
+}
+.vis-row { display:contents; }
+.vis-row > div { padding:5px 0; border-bottom:1px solid var(--line2); font-size:12.5px; }
+.vis-plat { font-weight:600; color:var(--ink); }
+.vis-plat small { display:block; font-size:11px; color:var(--muted); font-weight:400; }
+.vis-bar-track { height:9px; background:#ECEFF3; border-radius:4px; overflow:hidden; margin:4px 0 3px; }
+.vis-bar-fill { height:100%; border-radius:4px; }
+.vis-stat { text-align:right; font-variant-numeric:tabular-nums; color:var(--ink2); }
+.vis-stat b { color:var(--ink); }
+
+.comp-list { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+.comp-row { display:grid; grid-template-columns:150px 1fr 110px; gap:12px; align-items:center; font-size:12.5px; }
+.comp-name { font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.comp-name.is-self { color:var(--accent2); }
+.comp-track { height:13px; background:#ECEFF3; border-radius:4px; overflow:hidden; }
+.comp-fill { height:100%; border-radius:4px; background:#94A3B8; }
+.comp-fill.is-self { background:var(--accent); }
+.comp-val { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink); }
+
+/* 4.3 舆情三栏词云 & 负面语义词 */
+.wc-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0 16px; }
+.wc-col {
+  background:#FAFBFD; border:1px solid var(--line); border-radius:8px; padding:13px 14px;
+}
+.wc-col h4 { margin:0 0 10px; font-size:13px; color:var(--ink); display:flex; justify-content:space-between; }
+.wc-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.wc-chip {
+  display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px;
+  border:1px solid var(--line); background:#FFFFFF; color:var(--ink2); font-size:12px;
+}
+.wc-chip.pos { background:#E9F4F3; border-color:#C3E2DF; color:#085753; }
+.wc-chip.neg { background:#FDF0EF; border-color:#F3C8C4; color:#B42318; }
+.wc-chip small { opacity:.75; font-size:10.5px; font-variant-numeric:tabular-nums; }
 
 /* 六大平台对照矩阵 */
 .six-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
@@ -156,14 +289,25 @@
 .pf-form-bar .f-refusal { background:var(--danger); }
 .pf-ch-forms { font-size:11.5px; color:var(--muted); line-height:1.5; }
 
-/* 克制的边界声明条 */
+/* 克制的边界声明条与双栏拆分 */
 .diag-boundary {
   background:#FAFBFD; border:1px solid var(--line); border-left:3px solid var(--warn);
   border-radius:6px; padding:10px 14px; font-size:12.5px; color:var(--ink2);
   margin:10px 0 14px; line-height:1.65;
 }
+.diag-boundary.info { border-left-color:var(--accent); }
 .diag-boundary b { color:var(--ink); }
 .diag-split { display:grid; grid-template-columns:1.05fr .95fr; gap:14px; margin-bottom:8px; }
+
+/* 05 实施路线图 */
+.roadmap-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.roadmap-card {
+  background:#FAFBFD; border:1px solid var(--line); border-top:3px solid var(--rail);
+  border-radius:8px; padding:13px 15px;
+}
+.roadmap-card span { font-size:11px; font-weight:700; color:var(--accent); }
+.roadmap-card h4 { margin:4px 0 6px; font-size:14px; color:var(--ink); }
+.roadmap-card p { margin:0; font-size:12px; color:var(--ink2); line-height:1.6; }
 
 /* 默认折叠附录 */
 .diag-details {
@@ -175,7 +319,61 @@
 .diag-details[open] summary::after { content:"收起基线明细"; }
 .diag-details[open] summary { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
 
-/* 新建机构诊断三步向导（真正的顺序步骤） */
+/* 右侧滑出 AI 回答证据抽屉 */
+.ev-backdrop {
+  position:fixed; inset:0; z-index:120; background:rgba(15, 34, 51, 0.44);
+  opacity:0; visibility:hidden; transition:opacity .22s ease, visibility .22s ease;
+}
+.ev-backdrop.open { opacity:1; visibility:visible; }
+.ev-drawer {
+  position:absolute; top:0; right:0; width:min(620px, 100%); height:100%;
+  background:#FFFFFF; box-shadow:-16px 0 48px rgba(15, 34, 51, .18);
+  padding:24px 26px; overflow-y:auto; transform:translateX(100%); transition:transform .25s ease;
+  display:flex; flex-direction:column;
+}
+.ev-backdrop.open .ev-drawer { transform:translateX(0); }
+.ev-drawer-head {
+  display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
+  padding-bottom:14px; border-bottom:1px solid var(--line);
+}
+.ev-drawer-head .eyebrow { font-size:11.5px; font-weight:600; color:var(--accent); margin-bottom:4px; }
+.ev-drawer-head h3 { margin:0; font-size:18px; color:var(--ink); line-height:1.4; }
+.ev-close {
+  width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:#FFFFFF;
+  color:var(--ink2); font-size:18px; cursor:pointer; flex:none; display:grid; place-items:center;
+}
+.ev-close:hover { background:#F1F5F9; }
+.ev-summary-box {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line);
+  border:1px solid var(--line); border-radius:8px; overflow:hidden; margin:14px 0;
+}
+.ev-summary-cell { background:#FAFBFD; padding:10px 12px; }
+.ev-summary-cell small { display:block; font-size:11px; color:var(--muted); margin-bottom:2px; }
+.ev-summary-cell b { font-size:13px; color:var(--ink); }
+.ev-block { padding:14px 0; border-bottom:1px solid var(--line2); }
+.ev-block h4 { margin:0 0 8px; font-size:13.5px; color:var(--ink); }
+.ev-answer-md {
+  background:#FAFBFD; border:1px solid var(--line2); border-radius:8px; padding:14px 16px;
+  font-size:13px; line-height:1.7; color:var(--ink);
+}
+.ev-answer-md p { margin:0 0 10px; }
+.ev-answer-md p:last-child { margin-bottom:0; }
+.ev-answer-md ul, .ev-answer-md ol { margin:6px 0 10px; padding-left:20px; }
+.ev-answer-md h4, .ev-answer-md h5 { margin:10px 0 6px; font-size:13.5px; color:var(--ink); }
+mark.negative-highlight {
+  background:#FEE2E2; color:#991B1B; padding:1px 4px; border-radius:3px; font-weight:600;
+}
+.ev-cits { margin:0; padding-left:18px; font-size:12.5px; }
+.ev-cits li { margin-bottom:6px; }
+.ev-cits a { color:var(--accent); font-weight:500; }
+.ev-shot-img {
+  display:block; max-width:100%; border:1px solid var(--line); border-radius:6px; margin-top:8px;
+}
+.ev-pager {
+  margin-top:auto; padding-top:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+
+/* 新建机构诊断三步向导 */
 .diag-wizard {
   background:#FFFFFF; border:1px solid var(--line); border-left:3px solid var(--accent);
   border-radius:var(--radius); padding:20px 22px; margin-bottom:20px; box-shadow:var(--shadow);
@@ -224,21 +422,23 @@
 
 @media (max-width: 1120px) {
   .diag-dossier-head { grid-template-columns:1fr; gap:16px; }
-  .diag-dim-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .six-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .diag-split { grid-template-columns:1fr; }
+  .diag-kpi-strip, .diag-dim-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .flow-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .six-grid, .wc-grid, .roadmap-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .diag-split, .diag-dual-cards { grid-template-columns:1fr; }
   .diag-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .vis-grid { grid-template-columns:110px 1fr 70px 70px 64px; gap:6px 8px; }
 }
 @media (max-width: 680px) {
   .report { padding:18px 16px 24px; }
-  .diag-meta-grid, .diag-dim-grid, .six-grid, .diag-form-grid { grid-template-columns:1fr; }
+  .diag-meta-grid, .diag-kpi-strip, .diag-dim-grid, .six-grid, .wc-grid, .roadmap-grid, .flow-steps, .diag-form-grid { grid-template-columns:1fr; }
+  .comp-row { grid-template-columns:100px 1fr 78px; }
   .diag-field.span2, .diag-field.span3 { grid-column:auto; }
 }
 @media print {
-  .topbar, .workspace-bar, .diag-toolbar, .diag-wizard, .diag-nav, .skip-link { display:none !important; }
+  .topbar, .workspace-bar, .diag-toolbar, .diag-wizard, .diag-toc, .skip-link, .ev-backdrop, .ev-open-btn, .plat-tab-bar { display:none !important; }
   .page { margin:0 !important; padding:0 !important; max-width:none !important; }
   .report { border:none !important; border-top:3px solid var(--rail) !important; box-shadow:none !important; padding:12px 0 0 !important; max-width:none !important; }
-  .six-grid { grid-template-columns:repeat(2,1fr); }
-  .diag-dim-grid { grid-template-columns:repeat(2,1fr); }
+  .six-grid, .diag-dim-grid, .diag-kpi-strip { grid-template-columns:repeat(2,1fr); }
   .diag-score-panel, .pf-card, .card { break-inside:avoid; }
 }

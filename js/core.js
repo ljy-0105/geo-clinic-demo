@@ -95,52 +95,142 @@ const kpi = (label, value, foot, tone = "") => `<div class="card kpi ${tone}">
   <div class="k-accent"></div><div class="k-label">${label}</div>
   <div class="k-value">${value}</div><div class="k-foot">${foot}</div></div>`;
 
+/* 防 XSS 安全 Markdown 子集渲染（先全量转义，仅白名单还原结构） */
+function renderSafeMarkdown(text) {
+  const src = String(text || "").replace(/\r\n/g, "\n").trim();
+  if (!src) return '<p class="muted-text">当前平台未返回可展示的回答正文。</p>';
+  const inline = (line) => {
+    let out = esc(line);
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s"'<>)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    out = out.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+    return out;
+  };
+  const lines = src.split("\n");
+  const blocks = [];
+  let i = 0;
+  while (i < lines.length) {
+    const raw = lines[i].trim();
+    if (!raw) { i++; continue; }
+    if (/^#{1,4}\s+/.test(raw)) {
+      const m = raw.match(/^(#{1,4})\s+(.+)$/);
+      const tag = m[1].length <= 2 ? "h4" : "h5";
+      blocks.push(`<${tag}>${inline(m[2])}</${tag}>`);
+      i++; continue;
+    }
+    if (/^\|.+\|$/.test(raw) && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+      const splitRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => inline(c.trim()));
+      const headers = splitRow(raw);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && /^\|.+\|$/.test(lines[i].trim())) {
+        bodyRows.push(splitRow(lines[i]));
+        i++;
+      }
+      blocks.push(`<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${bodyRows.map((row) => `<tr>${headers.map((_, idx) => `<td>${row[idx] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+    if (/^[-*]\s+/.test(raw)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(`<li>${inline(lines[i].trim().replace(/^[-*]\s+/, ""))}</li>`);
+        i++;
+      }
+      blocks.push(`<ul>${items.join("")}</ul>`);
+      continue;
+    }
+    if (/^\d+[.)、]\s*/.test(raw)) {
+      const items = [];
+      while (i < lines.length && /^\d+[.)、]\s*/.test(lines[i].trim())) {
+        items.push(`<li>${inline(lines[i].trim().replace(/^\d+[.)、]\s*/, ""))}</li>`);
+        i++;
+      }
+      blocks.push(`<ol>${items.join("")}</ol>`);
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s+|[-*]\s+|\d+[.)、]\s*|\|.+\|$)/.test(lines[i].trim())) {
+      para.push(inline(lines[i].trim()));
+      i++;
+    }
+    blocks.push(`<p>${para.join("<br>")}</p>`);
+  }
+  return blocks.join("");
+}
+
+function highlightNegativeHtml(safeHtml, negativeItems) {
+  if (!safeHtml || !Array.isArray(negativeItems) || !negativeItems.length) return safeHtml;
+  const terms = [...new Set(negativeItems.map((it) => String(it?.excerpt || it || "").trim()).filter(Boolean))];
+  if (!terms.length) return safeHtml;
+  const parts = String(safeHtml).split(/(<[^>]+>)/g);
+  return parts.map((seg, idx) => {
+    if (idx % 2 === 1) return seg;
+    let out = seg;
+    terms.forEach((rawTerm) => {
+      const target = esc(rawTerm);
+      if (!target) return;
+      const re = new RegExp(target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+      out = out.replace(re, `<mark class="negative-highlight">${target}</mark>`);
+    });
+    return out;
+  }).join("");
+}
+
 /* ---------- 视图注册 ---------- */
 window.VIEWS = {};
 window.VIEW_MOUNTS = {};
 window.VIEW_UNMOUNTS = {};
 let activeView = null;
 const TABS = [
-  ["dashboard", "每日数据大屏"],
-  ["workbench", "运营工作台"], ["discovery", "提问拓展"], ["content", "内容工作室"], ["sources", "信源台账"],
-  ["overview", "效果总览"], ["store", "门店建档"], ["prompts", "测量词库"],
-  ["collect", "采集观测"], ["metrics", "指标口径"], ["siteaudit", "官网诊断"], ["incidents", "合规事件"], ["report", "报告"],
+  ["report", "品牌诊断报告"], ["prompts", "意图词库"], ["collect", "证据与采集"],
+  ["store", "机构建档"], ["siteaudit", "官网诊断"], ["sources", "信源台账"],
+  ["discovery", "提问拓展"], ["content", "内容整改"], ["workbench", "整改工作台"],
+  ["incidents", "合规事件"], ["overview", "历史基线"], ["metrics", "指标口径"],
 ];
 
 function go(tab) {
-  if (!window.VIEWS[tab]) tab = window.VIEWS.dashboard ? "dashboard" : "workbench";
+  if (!window.VIEWS[tab]) tab = window.VIEWS.report ? "report" : "overview";
   if (activeView && window.VIEW_UNMOUNTS[activeView]) window.VIEW_UNMOUNTS[activeView]();
   activeView = tab;
   document.querySelectorAll(".tab").forEach((b) =>
     { b.classList.toggle("active", b.dataset.tab === tab); if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const page = document.getElementById("page");
-  const hostedNote = window.GEO_DEPLOYMENT?.mode === "static" && tab !== "overview" ? '<div class="banner" role="note">完整前端在线版 · 当前展示历史样本。每日采集与账号登录需在本机后台运行；草稿与整改记录仅保存在当前浏览器。</div>' : "";
+  const hostedNote = window.GEO_DEPLOYMENT?.mode === "static" && tab !== "overview" ? '<div class="banner" role="note">在线演示版 · 当前展示机构诊断报告样本；每日按需生成入库、导入自定义机构包与数据库归档请在本机启动诊断工作台服务。</div>' : "";
   page.innerHTML = hostedNote + (window.VIEWS[tab] ? window.VIEWS[tab]() : "");
   if (window.VIEW_MOUNTS[tab]) window.VIEW_MOUNTS[tab]();
-  document.title = `${TABS.find(([id]) => id === tab)?.[1] || "GEO"} · 门店 GEO 运营`;
+  document.title = `${TABS.find(([id]) => id === tab)?.[1] || "GEO"} · 医美机构 GEO 智能诊断平台`;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderShell() {
-  const s = D.store, k = D.kpi;
-  const groups = [["监测中心", ["dashboard", "overview", "collect", "prompts"]], ["内容运营", ["workbench", "discovery", "content", "sources"]], ["管理与交付", ["store", "siteaudit", "incidents", "metrics", "report"]]];
-  const icons = { dashboard: "layout-dashboard", workbench: "panels-top-left", discovery: "search", content: "square-pen", sources: "link", overview: "chart-no-axes-combined", store: "store", prompts: "list-filter", collect: "messages-square", metrics: "ruler", siteaudit: "scan-search", incidents: "shield-check", report: "file-chart-column" };
+  const s = D.store;
+  const groups = [
+    ["诊断中心", ["report", "prompts", "collect"]],
+    ["机构与整改", ["store", "siteaudit", "sources", "discovery", "content", "workbench"]],
+    ["风控与基线", ["incidents", "overview", "metrics"]],
+  ];
+  const icons = {
+    report: "file-chart-column", prompts: "list-filter", collect: "messages-square",
+    store: "store", siteaudit: "scan-search", sources: "link",
+    discovery: "search", content: "square-pen", workbench: "panels-top-left",
+    incidents: "shield-check", overview: "chart-no-axes-combined", metrics: "ruler",
+  };
   document.getElementById("root").innerHTML = `
   <a class="skip-link" href="#page">跳到主要内容</a><header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-mark">${uiIcon("radio")}</span>
-        <span class="brand-text"><strong>GEO 观测台</strong>
-          <em>品牌的 AI 可见性工作台</em></span>
+        <span class="brand-mark">${uiIcon("file-chart-column")}</span>
+        <span class="brand-text"><strong>GEO 诊断平台</strong>
+          <em>按需诊断 · 导出 · 入库归档</em></span>
       </div>
       <div class="topbar-right">
-        <div class="store-chip">${uiIcon("store")}<span><strong>${esc(s.display_name)}</strong><small>${esc(s.city)}${esc(s.district)} · 门店工作区</small></span></div>
+        <div class="store-chip">${uiIcon("store")}<span><strong>${esc(s.display_name)}</strong><small>${esc(s.city)}${esc(s.district)} · 诊断工作区</small></span></div>
       </div>
     </div>
-    <nav class="tabs" id="tabs" aria-label="主导航">${groups.map(([title, ids]) => `<div class="nav-group"><span class="nav-group-label">${title}</span>${ids.map(id => `<button class="tab" data-tab="${id}">${uiIcon(icons[id])}<span>${TABS.find(t => t[0] === id)[1]}</span>${id === "dashboard" ? '<span class="nav-current-dot" aria-hidden="true"></span>' : ""}</button>`).join("")}</div>`).join("")}</nav>
-    <div class="nav-foot">${uiIcon("shield-check")}<span>${window.GEO_DEPLOYMENT?.mode === "static" ? "在线工作区" : "本地工作区"}<small>每一次观测，都有据可查</small></span></div>
+    <nav class="tabs" id="tabs" aria-label="主导航">${groups.map(([title, ids]) => `<div class="nav-group"><span class="nav-group-label">${title}</span>${ids.map(id => `<button class="tab" data-tab="${id}">${uiIcon(icons[id])}<span>${TABS.find(t => t[0] === id)[1]}</span>${id === "report" ? '<span class="nav-current-dot" aria-hidden="true"></span>' : ""}</button>`).join("")}</div>`).join("")}</nav>
+    <div class="nav-foot">${uiIcon("shield-check")}<span>${window.GEO_DEPLOYMENT?.mode === "static" ? "在线演示工作区" : "本地诊断工作区"}<small>每条结论，均可回查原文</small></span></div>
   </header>
-  <div class="workspace-bar"><span class="workspace-breadcrumb">工作空间 ${uiIcon("chevron-right")}<b>${esc(s.display_name)}</b></span><div class="workspace-account"><span class="workspace-snapshot">历史基线 · ${esc(D.meta.generatedAt.split("T")[0])}</span><span class="workspace-avatar" aria-label="当前门店">${esc(s.display_name.slice(0, 1))}</span></div></div>
+  <div class="workspace-bar"><span class="workspace-breadcrumb">诊断空间 ${uiIcon("chevron-right")}<b>${esc(s.display_name)}</b></span><div class="workspace-account"><span class="workspace-snapshot">归档基线 · ${esc(D.meta.generatedAt.split("T")[0])}</span><span class="workspace-avatar" aria-label="当前门店">${esc(s.display_name.slice(0, 1))}</span></div></div>
   <main class="page" id="page" tabindex="-1"></main>`;
   document.getElementById("root").addEventListener("click", e => {
     const target = e.target.closest("[data-go], .tab[data-tab]");

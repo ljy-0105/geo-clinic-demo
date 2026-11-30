@@ -7,6 +7,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   renderShell();
   const t = new URLSearchParams(location.search).get("tab");
-  const defaultTab = window.GEO_DEPLOYMENT?.defaultTab || "dashboard";
+  const defaultTab = window.GEO_DEPLOYMENT?.defaultTab || "report";
   go(window.VIEWS[t] ? t : defaultTab);
 });
